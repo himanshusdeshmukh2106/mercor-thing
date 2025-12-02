@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interview Assistant Test - AI Extraction Mode</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 900px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #1a1a2e;
+      color: #eee;
+    }
+    .caption-container {
+      position: fixed;
+      left: 50%;
+      top: 20px;
+      transform: translateX(-50%);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+      backdrop-filter: blur(10px);
+      text-align: left;
+      font-size: 16px;
+      width: 600px;
+      max-width: 80vw;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      background: rgba(9, 9, 9, 0.9);
+      color: white;
+      height: 5rem;
+      overflow-y: auto;
+    }
+    .controls {
+      background: #16213e;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      margin-top: 120px;
+    }
+    h1 { color: #e94560; }
+    button {
+      background: #e94560;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      margin-right: 10px;
+      margin-bottom: 10px;
+    }
+    button:hover { background: #ff6b6b; }
+    button.secondary {
+      background: #0f3460;
+    }
+    .info {
+      background: #0f3460;
+      padding: 15px;
+      border-radius: 6px;
+      margin-top: 20px;
+    }
+    .log {
+      background: #000;
+      padding: 15px;
+      border-radius: 6px;
+      margin-top: 20px;
+      max-height: 300px;
+      overflow-y: auto;
+      font-family: monospace;
+      font-size: 13px;
+    }
+    .log-entry { margin: 5px 0; }
+    .log-entry.question { color: #4ecca3; }
+    .log-entry.send { color: #ffd93d; }
+    .log-entry.info { color: #6c757d; }
+  </style>
+</head>
+<body>
+  <div class="caption-container" role="region" aria-live="polite" aria-label="Auto captions" lang="en">
+    <p class="m-0" id="caption-text">Captions will appear here...</p>
+  </div>
+
+  <div class="controls">
+    <h1>🎯 Interview Assistant Test</h1>
+    <p>AI-based question extraction mode - Gemini extracts questions from raw captions</p>
+    
+    <button onclick="startDomainExpert()">Domain Expert Interview</button>
+    <button onclick="startCodeReview()">Code Review Interview</button>
+    <button class="secondary" onclick="clearCaptions()">Clear</button>
+    <button class="secondary" onclick="clearLog()">Clear Log</button>
+  </div>
+
+  <div class="info">
+    <h3>How it works:</h3>
+    <ol>
+      <li>Captions stream continuously (simulating real interview)</li>
+      <li>Extension waits 2 seconds after caption stops changing</li>
+      <li>Raw caption text sent to backend</li>
+      <li>Gemini AI extracts questions from the text</li>
+      <li>Each new question gets answered and saved</li>
+      <li>Frontend displays answers in real-time</li>
+    </ol>
+  </div>
+
+  <div class="log" id="log">
+    <div class="log-entry info">Ready to test...</div>
+  </div>
+
+  <script>
+    const domainExpertCaptions = [
+      "Welcome to the domain expert interview!",
+      "Welcome to the domain expert interview! Today we'll work together on a task.",
+      "Welcome to the domain expert interview! Today we'll work together on a task that's similar to the kind of work we do at Mercor.",
+      "Welcome to the domain expert interview! Today we'll work together on a task that's similar to the kind of work we do at Mercor. First, I'll learn a bit about your area of expertise.",
+      "Welcome to the domain expert interview! Today we'll work together on a task that's similar to the kind of work we do at Mercor. First, I'll learn a bit about your area of expertise. Based on that discussion, we'll work together on an example task for a language model.",
+      "Welcome to the domain expert interview! Today we'll work together on a task that's similar to the kind of work we do at Mercor. First, I'll learn a bit about your area of expertise. Based on that discussion, we'll work together on an example task for a language model. Let me know if you're ready to begin.",
+      "Welcome to the domain expert interview! Today we'll work together on a task that's similar to the kind of work we do at Mercor. First, I'll learn a bit about your area of expertise. Based on that discussion, we'll work together on an example task for a language model. Let me know if you're ready to begin. Based on your resume, I see a range of experiences including entrepreneurship and building startups.",
+      "Welcome to the domain expert interview! Today we'll work together on a task that's similar to the kind of work we do at Mercor. First, I'll learn a bit about your area of expertise. Based on that discussion, we'll work together on an example task for a language model. Let me know if you're ready to begin. Based on your resume, I see a range of experiences including entrepreneurship and building startups. Can you briefly share your main areas of expertise?",
+      "Welcome to the domain expert interview! Today we'll work together on a task that's similar to the kind of work we do at Mercor. First, I'll learn a bit about your area of expertise. Based on that discussion, we'll work together on an example task for a language model. Let me know if you're ready to begin. Based on your resume, I see a range of experiences including entrepreneurship and building startups. Can you briefly share your main areas of expertise? Also, are there any other professional areas where you have significant knowledge or experience that are not covered in your resume?"
+    ];
+
+    const codeReviewCaptions = [
+      "Hello and welcome to the code review interview.",
+      "Hello and welcome to the code review interview. In this interview, we will discuss some real code snippets.",
+      "Hello and welcome to the code review interview. In this interview, we will discuss some real code snippets and analyze them together.",
+      "Hello and welcome to the code review interview. In this interview, we will discuss some real code snippets and analyze them together. Before diving into the code section, I'd like to ask you a few questions about your background.",
+      "Hello and welcome to the code review interview. In this interview, we will discuss some real code snippets and analyze them together. Before diving into the code section, I'd like to ask you a few questions about your background. Could you tell me about your areas of expertise and the projects you've worked on?",
+      "Hello and welcome to the code review interview. In this interview, we will discuss some real code snippets and analyze them together. Before diving into the code section, I'd like to ask you a few questions about your background. Could you tell me about your areas of expertise and the projects you've worked on? What programming languages are you most comfortable with?",
+      "Hello and welcome to the code review interview. In this interview, we will discuss some real code snippets and analyze them together. Before diving into the code section, I'd like to ask you a few questions about your background. Could you tell me about your areas of expertise and the projects you've worked on? What programming languages are you most comfortable with? Let's move on to the code review portion. You can now see the code snippet. Take your time to review it.",
+      "Hello and welcome to the code review interview. In this interview, we will discuss some real code snippets and analyze them together. Before diving into the code section, I'd like to ask you a few questions about your background. Could you tell me about your areas of expertise and the projects you've worked on? What programming languages are you most comfortable with? Let's move on to the code review portion. You can now see the code snippet. Take your time to review it. When you're ready, please share your interpretation of what this code is intended to do and identify any bugs you find."
+    ];
+
+    let currentIndex = 0;
+    let intervalId = null;
+    let currentCaptions = [];
+
+    function log(message, type = 'info') {
+      const logDiv = document.getElementById('log');
+      const entry = document.createElement('div');
+      entry.className = `log-entry ${type}`;
+      entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+      logDiv.appendChild(entry);
+      logDiv.scrollTop = logDiv.scrollHeight;
+    }
+
+    function updateCaption() {
+      if (currentIndex < currentCaptions.length) {
+        const captionElement = document.getElementById('caption-text');
+        captionElement.textContent = currentCaptions[currentIndex];
+        log(`Caption updated (${currentIndex + 1}/${currentCaptions.length})`, 'info');
+        currentIndex++;
+      } else {
+        clearInterval(intervalId);
+        log('Caption stream complete - waiting for AI extraction...', 'send');
+      }
+    }
+
+    function startDomainExpert() {
+      currentCaptions = domainExpertCaptions;
+      startTest('Domain Expert Interview');
+    }
+
+    function startCodeReview() {
+      currentCaptions = codeReviewCaptions;
+      startTest('Code Review Interview');
+    }
+
+    function startTest(type) {
+      currentIndex = 0;
+      clearInterval(intervalId);
+      log(`Starting ${type} simulation...`, 'question');
+      updateCaption();
+      intervalId = setInterval(updateCaption, 1500);
+    }
+
+    function clearCaptions() {
+      clearInterval(intervalId);
+      document.getElementById('caption-text').textContent = 'Captions cleared...';
+      currentIndex = 0;
+      log('Captions cleared', 'info');
+    }
+
+    function clearLog() {
+      document.getElementById('log').innerHTML = '<div class="log-entry info">Log cleared</div>';
+    }
+  </script>
+</body>
+</html>

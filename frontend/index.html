@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interview Assistant</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <span class="icon">🎯</span>
+        <h1>Interview Assistant</h1>
+      </div>
+      <div class="status-indicator">
+        <div class="status-dot" id="statusDot"></div>
+        <span id="statusText">Connecting...</span>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Current Question Card -->
+      <div class="current-question" id="currentQuestion">
+        <div class="empty-state">
+          <div class="empty-icon">🎤</div>
+          <h2>Waiting for interview questions...</h2>
+          <p>Make sure the Chrome extension is installed and you're on an interview page with captions.</p>
+        </div>
+      </div>
+
+      <!-- Question History -->
+      <div class="history-section">
+        <h3>Previous Questions</h3>
+        <div class="history-list" id="historyList">
+          <div class="empty-history">No previous questions yet</div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Settings Panel -->
+    <aside class="settings-panel">
+      <h3>📊 Session Info</h3>
+      <div class="info-card">
+        <div class="info-item">
+          <span class="label">Resume:</span>
+          <span class="value" id="resumeStatus">❌</span>
+        </div>
+        <div class="info-item">
+          <span class="label">Job Desc:</span>
+          <span class="value" id="jobStatus">❌</span>
+        </div>
+        <div class="info-item">
+          <span class="label">Questions:</span>
+          <span class="value" id="questionCount">0</span>
+        </div>
+      </div>
+      
+      <button class="btn-clear" onclick="clearMemory()">Clear Memory</button>
+    </aside>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
